@@ -1,84 +1,178 @@
 import { AuthenticatedTemplate, useMsal } from '@azure/msal-react';
-import { InteractionStatus } from "@azure/msal-browser";
-import { b2cPolicies } from '../authConfig';
-import { Drawer, List, ListItem, ListItemIcon, ListItemButton, ListItemText, Typography, Box, Divider } from '@mui/material';
-import EditIcon from '@mui/icons-material/Edit';
+import { 
+    Drawer, 
+    List, 
+    ListItemIcon, 
+    ListItemButton, 
+    ListItemText, 
+    Typography, 
+    Box, 
+    Divider, 
+    IconButton,
+    useTheme,
+    useMediaQuery
+} from '@mui/material';
 import LogoutIcon from '@mui/icons-material/Logout';
-import ListIcon from '@mui/icons-material/List';
 import { Link as RouterLink } from 'react-router-dom';
 import HomeIcon from '@mui/icons-material/Home';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import PersonSearchIcon from '@mui/icons-material/PersonSearch';
+import MenuIcon from '@mui/icons-material/Menu';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 
-export const NavigationBar = () => {
-    const { instance, inProgress } = useMsal();
-    const activeAccount = instance ? instance.getActiveAccount() : null;
+const DRAWER_WIDTH = 280;
+const CLOSED_DRAWER_WIDTH =70;
 
-    const handleLogoutRedirect = () => {
-        const logoutRequest = {
-            postLogoutRedirectUri: "https://www.google.com",
-            account: activeAccount
-        };
+// Estilos comunes extraídos
+const commonListItemStyles = {
+    color: 'white', 
+    minHeight: 48,
+    px: 2.5,
+};
 
-        instance.logoutRedirect(logoutRequest)
-            .catch(e => {
-                console.error("Error durante el logout:", e);
-            });
+const commonListItemIconStyles = {
+    minWidth: 0,
+    justifyContent: 'center',
+    color: 'white'
+};
+
+// Componente para los items del menú
+const MenuItem = ({ to, icon: Icon, text, onClick, open, isMobile, handleDrawerToggle }) => {
+    const handleClick = (e) => {
+        if (onClick) {
+            onClick(e);
+        }
+        if (isMobile) {
+            handleDrawerToggle();
+        }
     };
-    
+
     return (
-        <Drawer
-            variant="permanent"
-            anchor="left"
-            sx={{
-                width: 240,
-                flexShrink: 0,
-                '& .MuiDrawer-paper': {
-                    width: 240,
-                    boxSizing: 'border-box',
-                    backgroundColor: 'primary.main',
-                    color: 'white',
-                },
+        <ListItemButton 
+            component={to ? RouterLink : 'button'} 
+            to={to} 
+            onClick={handleClick}
+            sx={{ 
+                ...commonListItemStyles,
+                justifyContent: open ? 'initial' : 'center',
             }}
         >
-            <Box sx={{ overflow: 'auto' }}>
-                <Box sx={{ p: 2, display: 'flex', alignItems: 'center' }}>
-                    <LocalHospitalIcon sx={{ mr: 1 }} />
-                    <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-                        Consultorio Go
-                    </Typography>
-                </Box>
-                <Divider sx={{ backgroundColor: 'rgba(255,255,255,0.12)' }} />
-                <AuthenticatedTemplate>
-                    <List>
-                        <ListItemButton component={RouterLink} to="/" sx={{ color: 'white' }}>
-                            <ListItemIcon>
-                                <HomeIcon sx={{ color: 'white' }} />
-                            </ListItemIcon>
-                            <ListItemText primary="Inicio" />
-                        </ListItemButton>
-                        <ListItemButton component={RouterLink} to="/crear-paciente" sx={{ color: 'white' }}>
-                            <ListItemIcon>
-                                <PersonAddIcon sx={{ color: 'white' }} />
-                            </ListItemIcon>
-                            <ListItemText primary="Crear Paciente" />
-                        </ListItemButton>
-                        <ListItemButton component={RouterLink} to="/buscar-pacientes" sx={{ color: 'white' }}>
-                            <ListItemIcon>
-                                <PersonSearchIcon sx={{ color: 'white' }} />
-                            </ListItemIcon>
-                            <ListItemText primary="Buscar Pacientes" />
-                        </ListItemButton>
-                        <ListItemButton onClick={handleLogoutRedirect} sx={{ color: 'white' }}>
-                            <ListItemIcon>
-                                <LogoutIcon sx={{ color: 'white' }} />
-                            </ListItemIcon>
-                            <ListItemText primary="Cerrar sesión" />
-                        </ListItemButton>
+            <ListItemIcon sx={{ 
+                ...commonListItemIconStyles,
+                mr: open ? 2 : 'auto', 
+            }}>
+                <Icon />
+            </ListItemIcon>
+            {open && <ListItemText primary={text} />}
+        </ListItemButton>
+    );
+};
+
+export const NavigationBar = ({ open, handleDrawerToggle }) => {
+    const { instance } = useMsal();
+    const activeAccount = instance?.getActiveAccount();
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+    const handleLogoutRedirect = () => {
+        instance.logoutRedirect({
+            postLogoutRedirectUri: "https://www.google.com",
+            account: activeAccount
+        }).catch(e => console.error("Error durante el logout:", e));
+    };
+
+    const menuItems = [
+        { to: "/", icon: HomeIcon, text: "Inicio" },
+        { to: "/crear-paciente", icon: PersonAddIcon, text: "Crear Paciente" },
+        { to: "/buscar-pacientes", icon: PersonSearchIcon, text: "Buscar Pacientes" },
+        { onClick: handleLogoutRedirect, icon: LogoutIcon, text: "Cerrar sesión" }
+    ];
+
+    return (
+        <AuthenticatedTemplate>
+            <Drawer
+                variant={isMobile ? "temporary" : "permanent"}
+                anchor={isMobile ? "top" : "left"}
+                open={isMobile ? open : true}
+                onClose={handleDrawerToggle}
+                sx={{
+                    width: isMobile ? '100%' : (open ? DRAWER_WIDTH : CLOSED_DRAWER_WIDTH),
+                    flexShrink: 0,
+                    '& .MuiDrawer-paper': {
+                        width:  isMobile ? '100%' : (open ? DRAWER_WIDTH : CLOSED_DRAWER_WIDTH),
+                        boxSizing: 'border-box',
+                        backgroundColor: 'primary.main',
+                        color: 'white',
+                        overflowX: 'hidden',
+                    },
+                }}
+                ModalProps={{ keepMounted: true }}
+            >
+                <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                    {/* Header */}
+                    <Box sx={{ 
+                        p: 2.5, 
+                        display: 'flex', 
+                        alignItems: 'center', 
+                        justifyContent: isMobile ? 'flex-start' : 'space-between', 
+                        minHeight: '64px',
+                        gap: 2
+                    }}>
+                        {isMobile && (
+                            <>
+                                <IconButton onClick={handleDrawerToggle} sx={{ color: 'white' }}>
+                                    <KeyboardArrowUpIcon />
+                                </IconButton>
+                                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                    <LocalHospitalIcon sx={{ fontSize: 28 }} />
+                                    <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+                                        Consultorio Go
+                                    </Typography>
+                                </Box>
+                            </>
+                        )}
+                        {!isMobile && (
+                            <IconButton onClick={handleDrawerToggle} sx={{ color: 'white' }}>
+                                {open ? (
+                                    <>
+                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                                            <LocalHospitalIcon sx={{ fontSize: 28 }} />
+                                            <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
+                                                Consultorio Go
+                                            </Typography>
+                                        </Box>
+                                        <ChevronLeftIcon />
+
+                                    </>
+                                ) : (
+                                    <MenuIcon />
+                                )}
+                            </IconButton>
+                        )}
+                    </Box>
+                    <Divider sx={{ backgroundColor: 'rgba(255,255,255,0.12)' }} />
+                    
+                    {/* Menu Items */}
+                    <List sx={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 1,
+                        p: 1
+                    }}>
+                        {menuItems.map((item, index) => (
+                            <MenuItem 
+                                key={index} 
+                                {...item} 
+                                open={true}
+                                isMobile={isMobile}
+                                handleDrawerToggle={handleDrawerToggle}
+                            />
+                        ))}
                     </List>
-                </AuthenticatedTemplate>
-            </Box>
-        </Drawer>
+                </Box>
+            </Drawer>
+        </AuthenticatedTemplate>
     );
 };

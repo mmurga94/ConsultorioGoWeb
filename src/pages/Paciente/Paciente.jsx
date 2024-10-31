@@ -82,27 +82,50 @@ const Paciente = () => {
     if (!paciente) return <Typography>Cargando...</Typography>;
 
     return (
-        <Box sx={{ p: 3 }}>
-            <Grid container spacing={3}>
-                <Grid item xs={12} md={6}>
-                    <Card sx={{ mb: 3 }}>
+        <Box sx={{ p: { xs: 1, sm: 2, md: 3 } }}>
+            <Grid container spacing={{ xs: 2, md: 3 }}>
+                <Grid item xs={12} lg={6}>
+                    <Card sx={{ mb: { xs: 2, md: 3 } }}>
                         <CardContent>
-                            <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
-                                <Avatar sx={{ width: 100, height: 100, bgcolor: 'primary.main' }}>
-                                    <Person sx={{ fontSize: 60 }} />
-                                </Avatar>
+                            <Box display="flex" 
+                                flexDirection={{ xs: 'column', sm: 'row' }}
+                                justifyContent="space-between" 
+                                alignItems="center" 
+                                gap={2}
+                                mb={3}
+                            >
+                                <Box display="flex" 
+                                    flexDirection={{ xs: 'column', sm: 'row' }}
+                                    alignItems="center"
+                                    gap={2}
+                                >
+                                    <Avatar sx={{ 
+                                        width: { xs: 80, sm: 100 }, 
+                                        height: { xs: 80, sm: 100 },
+                                        bgcolor: 'primary.main' 
+                                    }}>
+                                        <Person sx={{ fontSize: { xs: 40, sm: 60 } }} />
+                                    </Avatar>
+                                    <Typography variant="h4" 
+                                        component="div" 
+                                        sx={{ 
+                                            fontSize: { xs: '1.5rem', sm: '2rem' },
+                                            textAlign: { xs: 'center', sm: 'left' }
+                                        }}
+                                    >
+                                        {paciente.nombres} {paciente.apellidos}
+                                    </Typography>
+                                </Box>
                                 <Button
                                     variant="contained"
                                     color="primary"
                                     startIcon={<Edit />}
                                     onClick={handleOpenEdit}
+                                    sx={{ width: { xs: '100%', sm: 'auto' } }}
                                 >
                                     Editar
                                 </Button>
                             </Box>
-                            <Typography variant="h4" component="div" gutterBottom align="center">
-                                {paciente.nombres} {paciente.apellidos}
-                            </Typography>
                             <Grid container spacing={2}>
                                 <Grid item xs={12} sm={6}>
                                     <Box display="flex" alignItems="center">
@@ -157,7 +180,13 @@ const Paciente = () => {
                     </Card>
                     <Card>
                         <CardContent>
-                            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                            <Box display="flex" 
+                                flexDirection={{ xs: 'column', sm: 'row' }}
+                                justifyContent="space-between" 
+                                alignItems={{ xs: 'stretch', sm: 'center' }}
+                                gap={2}
+                                mb={2}
+                            >
                                 <Typography variant="h5" component="div">
                                     Alergias
                                 </Typography>
@@ -166,6 +195,7 @@ const Paciente = () => {
                                     color="primary"
                                     startIcon={<AddCircle />}
                                     onClick={handleAddAlergia}
+                                    sx={{ width: { xs: '100%', sm: 'auto' } }}
                                 >
                                     Agregar Alergia
                                 </Button>
@@ -188,10 +218,16 @@ const Paciente = () => {
                         </CardContent>
                     </Card>
                 </Grid>
-                <Grid item xs={12} md={6}>
+                <Grid item xs={12} lg={6}>
                     <Card>
                         <CardContent>
-                            <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+                            <Box display="flex" 
+                                flexDirection={{ xs: 'column', sm: 'row' }}
+                                justifyContent="space-between" 
+                                alignItems={{ xs: 'stretch', sm: 'center' }}
+                                gap={2}
+                                mb={2}
+                            >
                                 <Typography variant="h5" component="div">
                                     Consultas
                                 </Typography>
@@ -200,6 +236,7 @@ const Paciente = () => {
                                     color="primary"
                                     startIcon={<LocalHospital />}
                                     onClick={handleCreateConsulta}
+                                    sx={{ width: { xs: '100%', sm: 'auto' } }}
                                 >
                                     Nueva Consulta
                                 </Button>
