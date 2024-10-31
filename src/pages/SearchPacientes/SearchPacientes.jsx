@@ -48,8 +48,8 @@ const SearchPacientes = () => {
     };
 
     return (
-        <Box sx={{ p: 3 }}>
-            <Grid container spacing={2} sx={{ mb: 3 }}>
+        <Box sx={{ p: { xs: 1, sm: 2, md: 3 } }}>
+            <Grid container spacing={{ xs: 1, sm: 2 }} sx={{ mb: 3 }}>
                 <Grid item xs={12} sm={4}>
                     <FormControl fullWidth>
                         <InputLabel id="tipo-documento-label">Tipo de Documento</InputLabel>

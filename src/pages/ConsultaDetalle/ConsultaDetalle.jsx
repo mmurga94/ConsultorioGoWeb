@@ -71,78 +71,105 @@ const ConsultaDetalle = () => {
     };
 
     return (
-        <Box sx={{ p: 3 }}>
-            <Button
-                startIcon={<ArrowBack />}
-                onClick={() => navigate(`/paciente/${consulta.pacienteId}`)}
-                sx={{ mb: 2 }}
-            >
-                Volver
-            </Button>
-            <Button
-                startIcon={<CloudDownload />}
-                onClick={handleDownloadPdf}
-                variant="contained"
-                color="primary"
-                sx={{ ml: 2, mb: 2 }}
-            >
-                Descargar PDF
-            </Button>
-            <Paper elevation={3} sx={{ p: 3 }}>
-                <Typography variant="h4" gutterBottom>Detalles de la Consulta</Typography>
-                <Grid container spacing={3}>
+        <Box sx={{ 
+            p: { xs: 2, sm: 3 },
+            width: '100%',
+            overflowX: 'hidden'
+        }}>
+            <Box sx={{ 
+                display: 'flex', 
+                flexDirection: { xs: 'column', sm: 'row' },
+                gap: 2,
+                mb: 2 
+            }}>
+                <Button
+                    startIcon={<ArrowBack />}
+                    onClick={() => navigate(`/paciente/${consulta.pacienteId}`)}
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
+                >
+                    Volver
+                </Button>
+                <Button
+                    startIcon={<CloudDownload />}
+                    onClick={handleDownloadPdf}
+                    variant="contained"
+                    color="primary"
+                    sx={{ width: { xs: '100%', sm: 'auto' } }}
+                >
+                    Descargar PDF
+                </Button>
+            </Box>
+
+            <Paper elevation={3} sx={{ p: { xs: 2, sm: 3 } }}>
+                <Typography variant="h4" gutterBottom sx={{ 
+                    fontSize: { xs: '1.5rem', sm: '2rem' }
+                }}>
+                    Detalles de la Consulta
+                </Typography>
+
+                <Grid container spacing={{ xs: 2, md: 3 }}>
                     <Grid item xs={12} md={6}>
-                        <Box display="flex" alignItems="center" mb={2}>
-                            <Event sx={{ mr: 1, color: 'primary.main' }} />
-                            <Typography variant="h6">Fecha: {formatDate(consulta.fecha)}</Typography>
+                        <Box sx={{ 
+                            display: 'flex', 
+                            alignItems: { xs: 'flex-start', sm: 'center' },
+                            mb: 2,
+                            flexDirection: { xs: 'column', sm: 'row' }
+                        }}>
+                            <Event sx={{ mr: { xs: 0, sm: 1 }, mb: { xs: 1, sm: 0 }, color: 'primary.main' }} />
+                            <Typography variant="h6" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' } }}>
+                                Fecha: {formatDate(consulta.fecha)}
+                            </Typography>
                         </Box>
-                        <Box display="flex" alignItems="flex-start" mb={2}>
-                            <Description sx={{ mr: 1, color: 'primary.main', mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="body1"><strong>Motivo:</strong></Typography>
-                                <TextWithLineBreaks text={consulta.motivo} variant="body1" />
+
+                        {[
+                            { icon: <Description />, title: 'Motivo', content: consulta.motivo },
+                            { icon: <Assignment />, title: 'Antecedentes', content: consulta.antecedentes },
+                            { icon: <Healing />, title: 'Síntomas', content: consulta.sintomas }
+                        ].map((item, index) => (
+                            <Box key={index} sx={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                mb: 2,
+                                gap: { xs: 1, sm: 2 }
+                            }}>
+                                {React.cloneElement(item.icon, { sx: { color: 'primary.main', mt: 0.5 } })}
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="body1"><strong>{item.title}:</strong></Typography>
+                                    <TextWithLineBreaks text={item.content} variant="body1" />
+                                </Box>
                             </Box>
-                        </Box>
-                        <Box display="flex" alignItems="flex-start" mb={2}>
-                            <Assignment sx={{ mr: 1, color: 'primary.main', mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="body1"><strong>Antecedentes:</strong></Typography>
-                                <TextWithLineBreaks text={consulta.antecedentes} variant="body1" />
-                            </Box>
-                        </Box>
-                        <Box display="flex" alignItems="flex-start" mb={2}>
-                            <Healing sx={{ mr: 1, color: 'primary.main', mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="body1"><strong>Síntomas:</strong></Typography>
-                                <TextWithLineBreaks text={consulta.sintomas} variant="body1" />
-                            </Box>
-                        </Box>
+                        ))}
                     </Grid>
+
                     <Grid item xs={12} md={6}>
-                        <Box display="flex" alignItems="flex-start" mb={2}>
-                            <LocalHospital sx={{ mr: 1, color: 'primary.main', mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="body1"><strong>Examen Físico:</strong></Typography>
-                                <TextWithLineBreaks text={consulta.examenFisico} variant="body1" />
+                        {[
+                            { icon: <LocalHospital />, title: 'Examen Físico', content: consulta.examenFisico },
+                            { icon: <Assignment />, title: 'Diagnóstico', content: consulta.diagnostico },
+                            { icon: <Healing />, title: 'Tratamiento', content: consulta.tratamiento }
+                        ].map((item, index) => (
+                            <Box key={index} sx={{
+                                display: 'flex',
+                                alignItems: 'flex-start',
+                                mb: 2,
+                                gap: { xs: 1, sm: 2 }
+                            }}>
+                                {React.cloneElement(item.icon, { sx: { color: 'primary.main', mt: 0.5 } })}
+                                <Box sx={{ flex: 1 }}>
+                                    <Typography variant="body1"><strong>{item.title}:</strong></Typography>
+                                    <TextWithLineBreaks text={item.content} variant="body1" />
+                                </Box>
                             </Box>
-                        </Box>
-                        <Box display="flex" alignItems="flex-start" mb={2}>
-                            <Assignment sx={{ mr: 1, color: 'primary.main', mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="body1"><strong>Diagnóstico:</strong></Typography>
-                                <TextWithLineBreaks text={consulta.diagnostico} variant="body1" />
-                            </Box>
-                        </Box>
-                        <Box display="flex" alignItems="flex-start" mb={2}>
-                            <Healing sx={{ mr: 1, color: 'primary.main', mt: 0.5 }} />
-                            <Box>
-                                <Typography variant="body1"><strong>Tratamiento:</strong></Typography>
-                                <TextWithLineBreaks text={consulta.tratamiento} variant="body1" />
-                            </Box>
-                        </Box>
+                        ))}
+
                         {consulta.fechaProximaConsulta && (
-                            <Box display="flex" alignItems="center" mb={2}>
-                                <DateRange sx={{ mr: 1, color: 'primary.main' }} />
+                            <Box sx={{
+                                display: 'flex',
+                                alignItems: { xs: 'flex-start', sm: 'center' },
+                                mb: 2,
+                                flexDirection: { xs: 'column', sm: 'row' },
+                                gap: { xs: 1, sm: 2 }
+                            }}>
+                                <DateRange sx={{ color: 'primary.main' }} />
                                 <Typography variant="body1">
                                     <strong>Próxima Consulta:</strong> {formatDate(consulta.fechaProximaConsulta)}
                                 </Typography>
@@ -150,35 +177,64 @@ const ConsultaDetalle = () => {
                         )}
                     </Grid>
                 </Grid>
-                
-                <Divider sx={{ my: 3 }} />
-                
-                <Typography variant="h5" sx={{ mb: 2 }}>Medicamentos Recetados</Typography>
-                <List>
+
+                <Divider sx={{ my: { xs: 2, sm: 3 } }} />
+
+                <Typography variant="h5" sx={{ 
+                    mb: 2,
+                    fontSize: { xs: '1.25rem', sm: '1.5rem' }
+                }}>
+                    Medicamentos Recetados
+                </Typography>
+
+                <List sx={{ width: '100%' }}>
                     {consulta.medicamentosRecetados.map((medicamento, index) => (
                         <React.Fragment key={medicamento.id}>
-                            <ListItem>
+                            <ListItem sx={{ 
+                                flexDirection: 'column',
+                                alignItems: 'stretch',
+                                py: { xs: 2, sm: 1 }
+                            }}>
                                 <ListItemText
                                     primary={
-                                        <Typography variant="h6">
-                                            {medicamento.nombre}
+                                        <Box sx={{ 
+                                            display: 'flex',
+                                            flexDirection: { xs: 'column', sm: 'row' },
+                                            alignItems: { xs: 'flex-start', sm: 'center' },
+                                            gap: { xs: 1, sm: 2 },
+                                            mb: 1
+                                        }}>
+                                            <Typography variant="h6" sx={{ 
+                                                fontSize: { xs: '1rem', sm: '1.25rem' }
+                                            }}>
+                                                {medicamento.nombre}
+                                            </Typography>
                                             <Chip 
                                                 label={medicamento.recetadoPorMedico ? "Recetado por médico" : "Automedicación"}
                                                 color={medicamento.recetadoPorMedico ? "primary" : "secondary"}
                                                 size="small"
-                                                sx={{ ml: 1 }}
+                                                sx={{ alignSelf: { xs: 'flex-start', sm: 'center' } }}
                                             />
-                                        </Typography>
+                                        </Box>
                                     }
                                     secondary={
-                                        <Grid container spacing={1}>
+                                        <Grid container spacing={2}>
                                             <Grid item xs={12} sm={6}>
-                                                <Typography variant="body2"><strong>Dosis:</strong> {medicamento.dosis}</Typography>
-                                                <Typography variant="body2"><strong>Frecuencia:</strong> {medicamento.frecuencia}</Typography>
+                                                <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                                    <strong>Dosis:</strong> {medicamento.dosis}
+                                                </Typography>
+                                                <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                                    <strong>Frecuencia:</strong> {medicamento.frecuencia}
+                                                </Typography>
                                             </Grid>
                                             <Grid item xs={12} sm={6}>
-                                                <Typography variant="body2"><strong>Duración:</strong> {medicamento.duracion}</Typography>
-                                                <TextWithLineBreaks text={`Instrucciones: ${medicamento.instrucciones}`} variant="body2" />
+                                                <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                                    <strong>Duración:</strong> {medicamento.duracion}
+                                                </Typography>
+                                                <TextWithLineBreaks 
+                                                    text={`Instrucciones: ${medicamento.instrucciones}`} 
+                                                    variant="body2"
+                                                />
                                             </Grid>
                                         </Grid>
                                     }
