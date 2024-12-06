@@ -8,6 +8,7 @@ import CrearConsultorio from '../pages/CrearConsultorio/CrearConsultorio'
 import { useMediaQuery } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import MenuIcon from '@mui/icons-material/Menu';
+import { Outlet } from 'react-router-dom';
 
 export const PageLayout = (props) => {
     const [consultorioId, setConsultorioId] = useAtom(consultorioIdAtom);
@@ -95,7 +96,7 @@ export const PageLayout = (props) => {
                         maxWidth: '95%',
                         px: { xs: 1, sm: 2, md: 3 }
                     }}>
-                        {consultorioId ? props.children : <CrearConsultorio />}
+                        {consultorioId ? <Outlet/> : <CrearConsultorio />}
                     </Container>
                 )}
             </Box>

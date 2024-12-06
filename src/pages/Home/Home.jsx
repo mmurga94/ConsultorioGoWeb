@@ -7,9 +7,8 @@ export const Home = () => {
     const [consultorio] = useAtom(consultorioAtom);
 
     return (
-        <AuthenticatedTemplate>
-            {<>
-                <AppBar position="static">
+        <>
+            <AppBar position="static">
                     <Toolbar>
                         <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
                             {consultorio ? consultorio.name : "Consultorio Go"}
@@ -18,11 +17,9 @@ export const Home = () => {
                 </AppBar>
                 <Box sx={{ maxWidth: 400, margin: "auto", mt: 4 }}>
                         <Typography variant="h4" gutterBottom>
-                            Bienvenido a {consultorio.name}
-                        </Typography>
-                </Box>
-            </>
-            }
-        </AuthenticatedTemplate>
+                            Bienvenido a {consultorio?.name}
+                </Typography>
+            </Box>  
+        </>         
     );
 };

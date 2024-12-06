@@ -21,6 +21,8 @@ import PersonSearchIcon from '@mui/icons-material/PersonSearch';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import SettingsIcon from '@mui/icons-material/Settings';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 
 const DRAWER_WIDTH = 280;
 const CLOSED_DRAWER_WIDTH =70;
@@ -87,6 +89,8 @@ export const NavigationBar = ({ open, handleDrawerToggle }) => {
         { to: "/", icon: HomeIcon, text: "Inicio" },
         { to: "/crear-paciente", icon: PersonAddIcon, text: "Crear Paciente" },
         { to: "/buscar-pacientes", icon: PersonSearchIcon, text: "Buscar Pacientes" },
+        { to: "/citas", icon: CalendarMonthIcon, text: "Citas" },
+        { to: "/configuracion", icon: SettingsIcon, text: "Configuración" },
         { onClick: handleLogoutRedirect, icon: LogoutIcon, text: "Cerrar sesión" }
     ];
 

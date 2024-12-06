@@ -17,13 +17,9 @@ const App = () => {
         <MsalProvider instance={msalInstance}>
             <ThemeProvider theme={theme}>
                 <CssBaseline />
-                <MsalAuthenticationTemplate interactionType={InteractionType.Redirect}>
-                    <BrowserRouter>
-                        <PageLayout>
-                            <Pages />
-                        </PageLayout>
-                    </BrowserRouter>
-                </MsalAuthenticationTemplate>
+                <BrowserRouter>
+                    <Pages />
+                </BrowserRouter>
             </ThemeProvider>
         </MsalProvider>
     );
