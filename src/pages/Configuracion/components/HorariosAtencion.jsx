@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { 
-  Box, Typography, Button, IconButton, TextField, CircularProgress 
+  Box, Typography, Button, IconButton, TextField, CircularProgress, Divider 
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -8,6 +8,7 @@ import { useAtom } from 'jotai';
 import { consultorioIdAtom } from '../../../state/state';
 import { useTheme, useMediaQuery } from '@mui/material';
 import { getHorariosDisponibles, upsertHorariosDisponibles } from '../../../services/Horarios/Horarios';
+import { getCitasPublicUrl, setCitasPublicUrl } from '../../../services/Consultorio/CitasPublicUrl';
 
 const diasSemana = [
   { value: 1, label: 'Lunes' },
@@ -25,10 +26,25 @@ const HorariosAtencion = () => {
   const [isLoading, setIsLoading] = useState(true);
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [citasPublicUrl, setUrlValue] = useState('');
+  const [urlError, setUrlError] = useState('');
 
   useEffect(() => {
-    cargarHorarios();
-  }, []);
+    const cargarDatos = async () => {
+      try {
+        setIsLoading(true);
+        await cargarHorarios();
+        const url = await getCitasPublicUrl(consultorioId);
+        setUrlValue(url || '');
+      } catch (error) {
+        console.error('Error al cargar datos:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    
+    cargarDatos();
+  }, [consultorioId]);
 
   const cargarHorarios = async () => {
     try {
@@ -79,6 +95,25 @@ const HorariosAtencion = () => {
     }));
   };
 
+  const handleUrlChange = (event) => {
+    const value = event.target.value;
+    setUrlValue(value);
+    setUrlError('');
+  };
+
+  const handleSaveUrl = async () => {
+    try {
+      await setCitasPublicUrl(citasPublicUrl, consultorioId);
+      setUrlError('');
+    } catch (error) {
+      if (error.response?.data?.includes('Ya existe otro consultorio con esa url')) {
+        setUrlError('Ya existe otro consultorio con esa URL');
+      } else {
+        console.error('Error al guardar URL:', error);
+      }
+    }
+  };
+
   const guardarHorarios = async () => {
     try {
       const horariosFormateados = Object.entries(horarios).flatMap(([dia, rangos]) =>
@@ -88,6 +123,7 @@ const HorariosAtencion = () => {
           horaFin: rango.horaFin
         }))
       );
+
       await upsertHorariosDisponibles(horariosFormateados, consultorioId);
       await cargarHorarios();
     } catch (error) {
@@ -167,6 +203,34 @@ const HorariosAtencion = () => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h5" gutterBottom sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
+          URL Pública para Citas
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
+          <TextField
+            fullWidth
+            label="URL para citas"
+            value={citasPublicUrl}
+            onChange={handleUrlChange}
+            error={!!urlError}
+            helperText={urlError || 'Esta URL será utilizada para que los pacientes agenden citas'}
+          />
+          <Button 
+            variant="contained" 
+            onClick={handleSaveUrl}
+            sx={{ 
+              minWidth: { sm: '200px' },
+              height: { sm: '56px' }
+            }}
+          >
+            Guardar URL
+          </Button>
+        </Box>
+      </Box>
+
+      <Divider sx={{ mb: 4 }} />
+
       <Typography variant="h5" gutterBottom sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, mb: { xs: 2, sm: 3 } }}>
         Horarios de Atención
       </Typography>
