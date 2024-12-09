@@ -1,12 +1,12 @@
 export const b2cPolicies = {
     names: {
-        signUpSignIn: 'B2C_1_susi',
+        signUpSignIn: 'B2C_1_si',
         forgotPassword: 'B2C_1_reset_v3',
         editProfile: 'B2C_1_edit_profile_v2',
     },
     authorities: {
         signUpSignIn: {
-            authority: 'https://consultoriogoo.b2clogin.com/consultoriogoo.onmicrosoft.com/B2C_1_susi',
+            authority: 'https://consultoriogoo.b2clogin.com/consultoriogoo.onmicrosoft.com/B2C_1_si',
         },
         forgotPassword: {
             authority: 'https://consultoriogoo.b2clogin.com/consultoriogoo.onmicrosoft.com/B2C_1_reset_v3',

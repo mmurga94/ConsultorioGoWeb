@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Grid, Button, IconButton, TextField, CircularProgress } from '@mui/material';
+import { 
+  Box, Typography, Button, IconButton, TextField, CircularProgress 
+} from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { getHorariosDisponibles, upsertHorariosDisponibles } from '../../../services/Horarios/Horarios';
 import { useAtom } from 'jotai';
 import { consultorioIdAtom } from '../../../state/state';
+import { useTheme, useMediaQuery } from '@mui/material';
+import { getHorariosDisponibles, upsertHorariosDisponibles } from '../../../services/Horarios/Horarios';
 
 const diasSemana = [
   { value: 1, label: 'Lunes' },
@@ -20,6 +23,8 @@ const HorariosAtencion = () => {
   const [horarios, setHorarios] = useState({});
   const [consultorioId] = useAtom(consultorioIdAtom);
   const [isLoading, setIsLoading] = useState(true);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   useEffect(() => {
     cargarHorarios();
@@ -29,8 +34,7 @@ const HorariosAtencion = () => {
     try {
       setIsLoading(true);
       const data = await getHorariosDisponibles(consultorioId);
-      const horariosAgrupados = agruparHorariosPorDia(data);
-      setHorarios(horariosAgrupados);
+      setHorarios(agruparHorariosPorDia(data));
     } catch (error) {
       console.error('Error al cargar horarios:', error);
     } finally {
@@ -40,7 +44,7 @@ const HorariosAtencion = () => {
 
   const agruparHorariosPorDia = (horariosList) => {
     const agrupados = {};
-    horariosList.length > 0 && horariosList.forEach(horario => {
+    horariosList?.forEach(horario => {
       if (!agrupados[horario.diaDeLaSemana]) {
         agrupados[horario.diaDeLaSemana] = [];
       }
@@ -55,10 +59,7 @@ const HorariosAtencion = () => {
   const agregarHorario = (dia) => {
     setHorarios(prev => ({
       ...prev,
-      [dia]: [...(prev[dia] || []), {
-        horaInicio: '09:00',
-        horaFin: '18:00'
-      }]
+      [dia]: [...(prev[dia] || []), { horaInicio: '09:00', horaFin: '18:00' }]
     }));
   };
 
@@ -87,7 +88,6 @@ const HorariosAtencion = () => {
           horaFin: rango.horaFin
         }))
       );
-
       await upsertHorariosDisponibles(horariosFormateados, consultorioId);
       await cargarHorarios();
     } catch (error) {
@@ -95,75 +95,92 @@ const HorariosAtencion = () => {
     }
   };
 
+  const renderHorario = (dia, rango, index) => (
+    <Box key={index} sx={{ mb: { xs: 1, sm: 2 }, display: 'flex', gap: 1 }}>
+      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <Typography variant="subtitle2" sx={{ color: 'text.secondary', fontSize: { xs: '0.875rem', sm: '1rem' } }}>
+          Turno {index + 1}
+        </Typography>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 2 } }}>
+          <TextField
+            label="Hora de inicio"
+            type="time"
+            value={rango.horaInicio}
+            onChange={(e) => actualizarHorario(dia, index, 'horaInicio', e.target.value)}
+            InputLabelProps={{ shrink: true }}
+            fullWidth
+            size={isMobile ? 'small' : 'medium'}
+          />
+          <TextField
+            label="Hora de fin"
+            type="time"
+            value={rango.horaFin}
+            onChange={(e) => actualizarHorario(dia, index, 'horaFin', e.target.value)}
+            InputLabelProps={{ shrink: true }}
+            fullWidth
+            size={isMobile ? 'small' : 'medium'}
+          />
+        </Box>
+      </Box>
+      <IconButton 
+        color="error" 
+        onClick={() => eliminarHorario(dia, index)}
+        sx={{ alignSelf: { xs: 'center', sm: 'stretch' }, mt: { xs: 3, sm: 3 } }}
+      >
+        <DeleteIcon />
+      </IconButton>
+    </Box>
+  );
+
+  const renderDia = ({ value: dia, label }) => (
+    <Box key={dia} sx={{ mb: { xs: 2, sm: 3 } }}>
+      <Box sx={{ 
+        display: 'flex', 
+        alignItems: { xs: 'flex-start', sm: 'center' },
+        flexDirection: { xs: 'column', sm: 'row' },
+        gap: { xs: 1, sm: 2 },
+        mb: 2 
+      }}>
+        <Typography variant="h6" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, minWidth: '100px' }}>
+          {label}
+        </Typography>
+        <Button
+          startIcon={<AddIcon />}
+          onClick={() => agregarHorario(dia)}
+          size={isMobile ? 'small' : 'medium'}
+          sx={{ width: { xs: '100%', sm: 'auto' } }}
+        >
+          Agregar Horario
+        </Button>
+      </Box>
+      {horarios[dia]?.map((rango, index) => renderHorario(dia, rango, index))}
+    </Box>
+  );
+
+  if (isLoading) {
+    return (
+      <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
+        <CircularProgress />
+      </Box>
+    );
+  }
+
   return (
-    <>
-      <Typography variant="h5" gutterBottom>
+    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
+      <Typography variant="h5" gutterBottom sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, mb: { xs: 2, sm: 3 } }}>
         Horarios de Atención
       </Typography>
       
-      {isLoading ? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-          <CircularProgress />
-        </Box>
-      ) : (
-        diasSemana.map(({ value: dia, label }) => (
-          <Box key={dia} sx={{ mb: 3 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-              <Typography variant="h6">{label}</Typography>
-              <Button
-                startIcon={<AddIcon />}
-                onClick={() => agregarHorario(dia)}
-                sx={{ ml: 2 }}
-              >
-                Agregar Horario
-              </Button>
-            </Box>
+      <Box sx={{ overflowY: { xs: 'auto', sm: 'visible' }, px: { xs: 1, sm: 0 }, mb: { xs: 3, sm: 4 } }}>
+        {diasSemana.map(renderDia)}
+      </Box>
 
-            {horarios[dia]?.map((rango, index) => (
-              <Grid container spacing={2} key={index} sx={{ mb: 2 }}>
-                <Grid item xs={12} sm={5}>
-                  <TextField
-                    label="Hora de inicio"
-                    type="time"
-                    value={rango.horaInicio}
-                    onChange={(e) => actualizarHorario(dia, index, 'horaInicio', e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={12} sm={5}>
-                  <TextField
-                    label="Hora de fin"
-                    type="time"
-                    value={rango.horaFin}
-                    onChange={(e) => actualizarHorario(dia, index, 'horaFin', e.target.value)}
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item xs={12} sm={2}>
-                  <IconButton 
-                    color="error" 
-                    onClick={() => eliminarHorario(dia, index)}
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                </Grid>
-              </Grid>
-            ))}
-          </Box>
-        ))
-      )}
-
-      <Button
-        variant="contained"
-        color="primary"
-        onClick={guardarHorarios}
-        sx={{ mt: 2 }}
-      >
-        Guardar Horarios
-      </Button>
-    </>
+      <Box sx={{ mt: 'auto', pt: 2 }}>
+        <Button variant="contained" color="primary" onClick={guardarHorarios} fullWidth>
+          Guardar Horarios
+        </Button>
+      </Box>
+    </Box>
   );
 };
 
