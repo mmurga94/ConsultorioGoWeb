@@ -20,41 +20,118 @@ const diasSemana = [
   { value: 0, label: 'Domingo' },
 ];
 
+const HorarioRangoItem = ({ rango, index, dia, onDelete, actualizarHorario }) => {
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+
+  if (isMobile) {
+    return (
+      <Box sx={{ position: 'relative', mb: 2 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, width: '80%' }}>
+          <TextField
+            size="small"
+            type="time"
+            label="Hora inicio"
+            value={rango.horaInicio}
+            onChange={(e) => actualizarHorario(dia, index, 'horaInicio', e.target.value)}
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+          <TextField
+            size="small"
+            type="time"
+            label="Hora fin"
+            value={rango.horaFin}
+            onChange={(e) => actualizarHorario(dia, index, 'horaFin', e.target.value)}
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+          />
+        </Box>
+        <IconButton 
+          size="small"
+          color="error" 
+          onClick={() => onDelete(dia, index)}
+          sx={{
+            position: 'absolute',
+            right: 0,
+            top: 0
+          }}
+        >
+          <DeleteIcon fontSize="small" />
+        </IconButton>
+      </Box>
+    );
+  }
+
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+      <TextField
+        size="small"
+        type="time"
+        value={rango.horaInicio}
+        onChange={(e) => actualizarHorario(dia, index, 'horaInicio', e.target.value)}
+        sx={{ width: '140px' }}
+      />
+      <Typography sx={{ color: 'text.secondary' }}>a</Typography>
+      <TextField
+        size="small"
+        type="time"
+        value={rango.horaFin}
+        onChange={(e) => actualizarHorario(dia, index, 'horaFin', e.target.value)}
+        sx={{ width: '140px' }}
+      />
+      <IconButton 
+        size="small"
+        color="error" 
+        onClick={() => onDelete(dia, index)}
+      >
+        <DeleteIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  );
+};
+
 const HorariosAtencion = () => {
   const [horarios, setHorarios] = useState({});
   const [consultorioId] = useAtom(consultorioIdAtom);
-  const [isLoading, setIsLoading] = useState(true);
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const [loadingHorarios, setLoadingHorarios] = useState(true);
+  const [loadingUrl, setLoadingUrl] = useState(true);
+  const [savingUrl, setSavingUrl] = useState(false);
   const [citasPublicUrl, setUrlValue] = useState('');
   const [urlError, setUrlError] = useState('');
 
   useEffect(() => {
-    const cargarDatos = async () => {
-      try {
-        setIsLoading(true);
-        await cargarHorarios();
-        const url = await getCitasPublicUrl(consultorioId);
-        setUrlValue(url || '');
-      } catch (error) {
-        console.error('Error al cargar datos:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    
     cargarDatos();
   }, [consultorioId]);
 
+  const cargarDatos = async () => {
+    await Promise.all([
+      cargarHorarios(),
+      cargarUrl()
+    ]);
+  };
+
+  const cargarUrl = async () => {
+    try {
+      setLoadingUrl(true);
+      const url = await getCitasPublicUrl(consultorioId);
+      setUrlValue(url || '');
+    } catch (error) {
+      console.error('Error al cargar URL:', error);
+    } finally {
+      setLoadingUrl(false);
+    }
+  };
+
   const cargarHorarios = async () => {
     try {
-      setIsLoading(true);
+      setLoadingHorarios(true);
       const data = await getHorariosDisponibles(consultorioId);
       setHorarios(agruparHorariosPorDia(data));
     } catch (error) {
       console.error('Error al cargar horarios:', error);
     } finally {
-      setIsLoading(false);
+      setLoadingHorarios(false);
     }
   };
 
@@ -103,6 +180,7 @@ const HorariosAtencion = () => {
 
   const handleSaveUrl = async () => {
     try {
+      setSavingUrl(true);
       await setCitasPublicUrl(citasPublicUrl, consultorioId);
       setUrlError('');
     } catch (error) {
@@ -111,6 +189,8 @@ const HorariosAtencion = () => {
       } else {
         console.error('Error al guardar URL:', error);
       }
+    } finally {
+      setSavingUrl(false);
     }
   };
 
@@ -131,118 +211,194 @@ const HorariosAtencion = () => {
     }
   };
 
-  const renderHorario = (dia, rango, index) => (
-    <Box key={index} sx={{ mb: { xs: 1, sm: 2 }, display: 'flex', gap: 1 }}>
-      <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
-        <Typography variant="subtitle2" sx={{ color: 'text.secondary', fontSize: { xs: '0.875rem', sm: '1rem' } }}>
-          Turno {index + 1}
-        </Typography>
-        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, gap: { xs: 1, sm: 2 } }}>
-          <TextField
-            label="Hora de inicio"
-            type="time"
-            value={rango.horaInicio}
-            onChange={(e) => actualizarHorario(dia, index, 'horaInicio', e.target.value)}
-            InputLabelProps={{ shrink: true }}
-            fullWidth
-            size={isMobile ? 'small' : 'medium'}
-          />
-          <TextField
-            label="Hora de fin"
-            type="time"
-            value={rango.horaFin}
-            onChange={(e) => actualizarHorario(dia, index, 'horaFin', e.target.value)}
-            InputLabelProps={{ shrink: true }}
-            fullWidth
-            size={isMobile ? 'small' : 'medium'}
-          />
-        </Box>
-      </Box>
-      <IconButton 
-        color="error" 
-        onClick={() => eliminarHorario(dia, index)}
-        sx={{ alignSelf: { xs: 'center', sm: 'stretch' }, mt: { xs: 3, sm: 3 } }}
-      >
-        <DeleteIcon />
-      </IconButton>
-    </Box>
-  );
-
-  const renderDia = ({ value: dia, label }) => (
-    <Box key={dia} sx={{ mb: { xs: 2, sm: 3 } }}>
-      <Box sx={{ 
-        display: 'flex', 
-        alignItems: { xs: 'flex-start', sm: 'center' },
-        flexDirection: { xs: 'column', sm: 'row' },
-        gap: { xs: 1, sm: 2 },
-        mb: 2 
-      }}>
-        <Typography variant="h6" sx={{ fontSize: { xs: '1rem', sm: '1.25rem' }, minWidth: '100px' }}>
-          {label}
-        </Typography>
-        <Button
-          startIcon={<AddIcon />}
-          onClick={() => agregarHorario(dia)}
-          size={isMobile ? 'small' : 'medium'}
-          sx={{ width: { xs: '100%', sm: 'auto' } }}
-        >
-          Agregar Horario
-        </Button>
-      </Box>
-      {horarios[dia]?.map((rango, index) => renderHorario(dia, rango, index))}
-    </Box>
-  );
-
-  if (isLoading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', p: 3 }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
-
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100%' }}>
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h5" gutterBottom sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' } }}>
-          URL Pública para Citas
-        </Typography>
-        <Box sx={{ display: 'flex', gap: 2, flexDirection: { xs: 'column', sm: 'row' } }}>
-          <TextField
-            fullWidth
-            label="URL para citas"
-            value={citasPublicUrl}
-            onChange={handleUrlChange}
-            error={!!urlError}
-            helperText={urlError || 'Esta URL será utilizada para que los pacientes agenden citas'}
-          />
-          <Button 
-            variant="contained" 
-            onClick={handleSaveUrl}
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: { xs: 2, sm: 3 } }}>
+      {/* Sección URL */}
+      <Box sx={{ 
+        position: 'relative', 
+        minHeight: { xs: '120px', sm: '100px' }
+      }}>
+        {(loadingUrl || savingUrl) ? (
+          <Box sx={{ 
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(255, 255, 255, 0.7)',
+            zIndex: 1
+          }}>
+            <CircularProgress />
+          </Box>
+        ) : null}
+        <Box sx={{ 
+          filter: (loadingUrl || savingUrl) ? 'blur(1px)' : 'none',
+          p: { xs: 1, sm: 2 }
+        }}>
+          <Typography 
+            variant="h6" 
+            gutterBottom 
             sx={{ 
-              minWidth: { sm: '200px' },
-              height: { sm: '56px' }
+              fontSize: { xs: '1rem', sm: '1.1rem' },
+              fontWeight: 500,
+              color: 'text.primary',
+              mb: { xs: 1, sm: 1.5 }
             }}
           >
-            Guardar URL
-          </Button>
+            URL Pública para Citas
+          </Typography>
+          <Box sx={{ 
+            display: 'flex', 
+            gap: { xs: 1, sm: 2 }, 
+            flexDirection: { xs: 'column', sm: 'row' },
+            alignItems: 'flex-start'
+          }}>
+            <TextField
+              fullWidth
+              size="small"
+              label="URL para citas"
+              value={citasPublicUrl}
+              onChange={handleUrlChange}
+              error={!!urlError}
+              helperText={urlError || 'URL para que los pacientes agenden citas'}
+              sx={{ 
+                flex: 1,
+                '& .MuiFormHelperText-root': {
+                  fontSize: { xs: '0.7rem', sm: '0.75rem' }
+                }
+              }}
+              disabled={loadingUrl || savingUrl}
+            />
+            <Button 
+              variant="contained" 
+              onClick={handleSaveUrl}
+              size="small"
+              disabled={loadingUrl || savingUrl}
+              sx={{ 
+                minWidth: { xs: '100%', sm: '120px' },
+                height: { xs: '36px', sm: '40px' }
+              }}
+            >
+              Guardar URL
+            </Button>
+          </Box>
         </Box>
       </Box>
 
-      <Divider sx={{ mb: 4 }} />
+      <Divider sx={{ my: { xs: 1, sm: 2 } }} />
 
-      <Typography variant="h5" gutterBottom sx={{ fontSize: { xs: '1.25rem', sm: '1.5rem' }, mb: { xs: 2, sm: 3 } }}>
-        Horarios de Atención
-      </Typography>
-      
-      <Box sx={{ overflowY: { xs: 'auto', sm: 'visible' }, px: { xs: 1, sm: 0 }, mb: { xs: 3, sm: 4 } }}>
-        {diasSemana.map(renderDia)}
-      </Box>
+      {/* Sección Horarios */}
+      <Box sx={{ 
+        position: 'relative', 
+        minHeight: { xs: '300px', sm: '400px' }
+      }}>
+        {loadingHorarios ? (
+          <Box sx={{ 
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: 'rgba(255, 255, 255, 0.7)',
+            zIndex: 1
+          }}>
+            <CircularProgress />
+          </Box>
+        ) : null}
+        <Box sx={{ 
+          filter: loadingHorarios ? 'blur(1px)' : 'none',
+          p: { xs: 1, sm: 2 }
+        }}>
+          <Typography 
+            variant="h6" 
+            sx={{ 
+              fontSize: { xs: '1rem', sm: '1.1rem' },
+              fontWeight: 500,
+              color: 'text.primary',
+              mb: { xs: 1.5, sm: 2 }
+            }}
+          >
+            Horarios de Atención
+          </Typography>
+          
+          <Box sx={{ 
+            display: 'flex',
+            flexDirection: 'column',
+            gap: { xs: 1.5, sm: 2 }
+          }}>
+            {diasSemana.map(({ value: dia, label }) => (
+              <Box key={dia}>
+                <Box sx={{ 
+                  display: 'flex', 
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  mb: { xs: 0.5, sm: 1 }
+                }}>
+                  <Typography 
+                    variant="subtitle1" 
+                    sx={{ 
+                      fontSize: { xs: '0.9rem', sm: '1rem' },
+                      fontWeight: 500,
+                      color: 'text.secondary'
+                    }}
+                  >
+                    {label}
+                  </Typography>
+                  <Button
+                    startIcon={<AddIcon />}
+                    onClick={() => agregarHorario(dia)}
+                    size="small"
+                    sx={{ 
+                      minWidth: 'auto',
+                      fontSize: { xs: '0.8rem', sm: '0.875rem' }
+                    }}
+                  >
+                    Agregar
+                  </Button>
+                </Box>
+                
+                <Box sx={{ 
+                  pl: { xs: 0.5, sm: 1 },
+                  '& > div': {
+                    display: 'flex',
+                    gap: 2,
+                    mb: 1,
+                    alignItems: 'center'
+                  }
+                }}>
+                  {horarios[dia]?.map((rango, index) => (
+                    <HorarioRangoItem
+                      key={index}
+                      rango={rango}
+                      index={index}
+                      dia={dia}
+                      onDelete={eliminarHorario}
+                      actualizarHorario={actualizarHorario}
+                    />
+                  ))}
+                </Box>
+              </Box>
+            ))}
+          </Box>
 
-      <Box sx={{ mt: 'auto', pt: 2 }}>
-        <Button variant="contained" color="primary" onClick={guardarHorarios} fullWidth>
-          Guardar Horarios
-        </Button>
+          <Box sx={{ mt: 2 }}>
+            <Button 
+              variant="contained" 
+              color="primary" 
+              onClick={guardarHorarios}
+              fullWidth
+              size="small"
+            >
+              Guardar Horarios
+            </Button>
+          </Box>
+        </Box>
       </Box>
     </Box>
   );

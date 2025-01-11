@@ -71,16 +71,16 @@ const ConsultaDetalle = () => {
     };
 
     return (
-        <Box sx={{ 
+        <Box sx={{
             p: { xs: 2, sm: 3 },
             width: '100%',
             overflowX: 'hidden'
         }}>
-            <Box sx={{ 
-                display: 'flex', 
+            <Box sx={{
+                display: 'flex',
                 flexDirection: { xs: 'column', sm: 'row' },
                 gap: 2,
-                mb: 2 
+                mb: 2
             }}>
                 <Button
                     startIcon={<ArrowBack />}
@@ -101,7 +101,7 @@ const ConsultaDetalle = () => {
             </Box>
 
             <Paper elevation={3} sx={{ p: { xs: 2, sm: 3 } }}>
-                <Typography variant="h4" gutterBottom sx={{ 
+                <Typography variant="h4" gutterBottom sx={{
                     fontSize: { xs: '1.5rem', sm: '2rem' }
                 }}>
                     Detalles de la Consulta
@@ -109,8 +109,8 @@ const ConsultaDetalle = () => {
 
                 <Grid container spacing={{ xs: 2, md: 3 }}>
                     <Grid item xs={12} md={6}>
-                        <Box sx={{ 
-                            display: 'flex', 
+                        <Box sx={{
+                            display: 'flex',
                             alignItems: { xs: 'flex-start', sm: 'center' },
                             mb: 2,
                             flexDirection: { xs: 'column', sm: 'row' }
@@ -180,7 +180,7 @@ const ConsultaDetalle = () => {
 
                 <Divider sx={{ my: { xs: 2, sm: 3 } }} />
 
-                <Typography variant="h5" sx={{ 
+                <Typography variant="h5" sx={{
                     mb: 2,
                     fontSize: { xs: '1.25rem', sm: '1.5rem' }
                 }}>
@@ -190,26 +190,26 @@ const ConsultaDetalle = () => {
                 <List sx={{ width: '100%' }}>
                     {consulta.medicamentosRecetados.map((medicamento, index) => (
                         <React.Fragment key={medicamento.id}>
-                            <ListItem sx={{ 
+                            <ListItem sx={{
                                 flexDirection: 'column',
                                 alignItems: 'stretch',
                                 py: { xs: 2, sm: 1 }
                             }}>
                                 <ListItemText
                                     primary={
-                                        <Box sx={{ 
+                                        <Box sx={{
                                             display: 'flex',
                                             flexDirection: { xs: 'column', sm: 'row' },
                                             alignItems: { xs: 'flex-start', sm: 'center' },
                                             gap: { xs: 1, sm: 2 },
                                             mb: 1
                                         }}>
-                                            <Typography variant="h6" sx={{ 
+                                            <Typography variant="h6" sx={{
                                                 fontSize: { xs: '1rem', sm: '1.25rem' }
                                             }}>
                                                 {medicamento.nombre}
                                             </Typography>
-                                            <Chip 
+                                            <Chip
                                                 label={medicamento.recetadoPorMedico ? "Recetado por médico" : "Automedicación"}
                                                 color={medicamento.recetadoPorMedico ? "primary" : "secondary"}
                                                 size="small"
@@ -231,8 +231,8 @@ const ConsultaDetalle = () => {
                                                 <Typography variant="body2" sx={{ mb: 0.5 }}>
                                                     <strong>Duración:</strong> {medicamento.duracion}
                                                 </Typography>
-                                                <TextWithLineBreaks 
-                                                    text={`Instrucciones: ${medicamento.instrucciones}`} 
+                                                <TextWithLineBreaks
+                                                    text={`Instrucciones: ${medicamento.instrucciones}`}
                                                     variant="body2"
                                                 />
                                             </Grid>

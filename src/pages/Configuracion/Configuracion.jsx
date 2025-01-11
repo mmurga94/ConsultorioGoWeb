@@ -49,7 +49,7 @@ const Configuracion = () => {
           orientation={isMobile ? 'vertical' : 'horizontal'}
           variant={isMobile ? 'scrollable' : 'standard'}
         >
-          <Tab label="Horarios de Atención" />
+          <Tab label="Configuración de Citas" />
           <Tab label="Información de Consultorio" />
         </Tabs>
 

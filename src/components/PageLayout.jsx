@@ -72,7 +72,7 @@ export const PageLayout = (props) => {
                 component="main"
                 sx={{
                     flexGrow: 1,
-                    p: 3,
+                    p: { xs: 0, sm: 3 },
                     mt: { xs: '64px', sm: 0 },
                     transition: theme.transitions.create('margin', {
                         easing: theme.transitions.easing.sharp,
