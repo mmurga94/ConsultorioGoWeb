@@ -1,35 +1,37 @@
+const env = import.meta.env;
+
 export const b2cPolicies = {
     names: {
-        signUpSignIn: 'B2C_1_si',
-        forgotPassword: 'B2C_1_reset_v3',
-        editProfile: 'B2C_1_edit_profile_v2',
+        signUpSignIn: env.VITE_B2C_SIGN_UP_SIGN_IN_POLICY,
+        forgotPassword: env.VITE_B2C_RESET_PASSWORD_POLICY,
+        editProfile: env.VITE_B2C_EDIT_PROFILE_POLICY,
     },
     authorities: {
         signUpSignIn: {
-            authority: 'https://consultoriogoo.b2clogin.com/consultoriogoo.onmicrosoft.com/B2C_1_si',
+            authority: `https://${env.VITE_B2C_AUTHORITY_DOMAIN}/${env.VITE_B2C_TENANT_NAME}/${env.VITE_B2C_SIGN_UP_SIGN_IN_POLICY}`,
         },
         forgotPassword: {
-            authority: 'https://consultoriogoo.b2clogin.com/consultoriogoo.onmicrosoft.com/B2C_1_reset_v3',
+            authority: `https://${env.VITE_B2C_AUTHORITY_DOMAIN}/${env.VITE_B2C_TENANT_NAME}/${env.VITE_B2C_RESET_PASSWORD_POLICY}`,
         },
         editProfile: {
-            authority: 'https://consultoriogoo.b2clogin.com/consultoriogoo.onmicrosoft.com/b2c_1_edit_profile_v2',
+            authority: `https://${env.VITE_B2C_AUTHORITY_DOMAIN}/${env.VITE_B2C_TENANT_NAME}/${env.VITE_B2C_EDIT_PROFILE_POLICY}`,
         },
     },
-    authorityDomain: 'consultoriogoo.b2clogin.com',
+    authorityDomain: env.VITE_B2C_AUTHORITY_DOMAIN,
 };
 
 export const msalConfig = {
     auth: {
-        clientId: '90804e4f-7d84-4848-8cf0-4a26185f20d1', // This is the ONLY mandatory field that you need to supply.
-        authority: b2cPolicies.authorities.signUpSignIn.authority, // Choose SUSI as your default authority.
-        knownAuthorities: [b2cPolicies.authorityDomain], // Mark your B2C tenant's domain as trusted.
-        redirectUri: '/', // You must register this URI on Azure Portal/App Registration. Defaults to window.location.origin
-        postLogoutRedirectUri: '/', // Indicates the page to navigate after logout.
-        navigateToLoginRequestUrl: true, // If "true", will navigate back to the original request location before processing the auth code response.
+        clientId: env.VITE_B2C_CLIENT_ID,
+        authority: b2cPolicies.authorities.signUpSignIn.authority,
+        knownAuthorities: [b2cPolicies.authorityDomain],
+        redirectUri: env.VITE_REDIRECT_URI,
+        postLogoutRedirectUri: env.VITE_POST_LOGOUT_REDIRECT_URI,
+        navigateToLoginRequestUrl: true,
     },
     cache: {
-        cacheLocation: 'sessionStorage', // Configures cache location. "sessionStorage" is more secure, but "localStorage" gives you SSO between tabs.
-        storeAuthStateInCookie: false, // Set this to "true" if you are having issues on IE11 or Edge
+        cacheLocation: 'sessionStorage',
+        storeAuthStateInCookie: false,
     }
 };
 
@@ -39,10 +41,10 @@ export const msalConfig = {
  */
 export const protectedResources = {
     consultorioApi: {
-        endpoint: 'https://localhost:7264/Consultorio/',
+        endpoint: env.VITE_CONSULTORIO_API_URL,
         scopes: {
-            read: ['https://consultoriogoo.onmicrosoft.com/api/tasks.read'],
-            write: ['https://consultoriogoo.onmicrosoft.com/api/tasks.write'],
+            read: [env.VITE_API_SCOPE_READ],
+            write: [env.VITE_API_SCOPE_WRITE],
         },
     },
 };
