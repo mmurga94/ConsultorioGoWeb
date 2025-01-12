@@ -9,17 +9,17 @@ export const Home = () => {
     return (
         <>
             <AppBar position="static">
-                    <Toolbar>
-                        <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-                            {consultorio ? consultorio.name : "Consultorio Go"}
-                        </Typography>
-                    </Toolbar>
-                </AppBar>
-                <Box sx={{ maxWidth: 400, margin: "auto", mt: 4 }}>
-                        <Typography variant="h4" gutterBottom>
-                            Bienvenido a {consultorio?.name}
+                <Toolbar>
+                    <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                        {consultorio ? consultorio.name : "Consultorio Go"}
+                    </Typography>
+                </Toolbar>
+            </AppBar>
+            <Box sx={{ maxWidth: 400, margin: "auto", mt: 4 }}>
+                <Typography variant="h4" gutterBottom>
+                    Bienvenido a {consultorio?.name} Test
                 </Typography>
-            </Box>  
-        </>         
+            </Box>
+        </>
     );
 };
