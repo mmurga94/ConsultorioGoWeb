@@ -1,17 +1,16 @@
 import { useState, useEffect } from 'react';
-import { Box, TextField, Button, Grid, Typography, Alert, Snackbar, CircularProgress } from '@mui/material';
+import { Box, TextField, Button, Grid, Typography, CircularProgress } from '@mui/material';
 import { useAtom } from 'jotai';
 import { consultorioIdAtom } from '../../../state/state';
 import { getInformacionConsultorio, setInformacionConsultorio } from '../../../services/InformacionConsultorio/InformacionConsultorio';
 import { getMedico, upsertMedico } from '../../../services/Medico/Medico';
+import { useNotification } from '../../../context/NotificationContext';
 
 const InformacionConsultorio = () => {
     const [consultorioId] = useAtom(consultorioIdAtom);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    const [openSnackbar, setOpenSnackbar] = useState(false);
-    const [snackbarMessage, setSnackbarMessage] = useState('');
-    const [snackbarSeverity, setSnackbarSeverity] = useState('success');
+    const { showNotification } = useNotification();
     const [informacion, setInformacion] = useState({
         duracionCita: '',
         direccion1: '',
@@ -48,8 +47,7 @@ const InformacionConsultorio = () => {
                     });
                 }
             } catch (error) {
-                mostrarSnackbar('Error al cargar la información del consultorio', 'error');
-                console.error('Error al cargar información del consultorio:', error);
+                showNotification('Error al cargar la información del consultorio', 'error');
             }
         };
 
@@ -64,8 +62,7 @@ const InformacionConsultorio = () => {
                     });
                 }
             } catch (error) {
-                mostrarSnackbar('Error al cargar la información del médico', 'error');
-                console.error('Error al cargar información del médico:', error);
+                showNotification('Error al cargar la información del médico', 'error');
             }
         };
 
@@ -95,12 +92,6 @@ const InformacionConsultorio = () => {
         });
     };
 
-    const mostrarSnackbar = (mensaje, severidad) => {
-        setSnackbarMessage(mensaje);
-        setSnackbarSeverity(severidad);
-        setOpenSnackbar(true);
-    };
-
     const handleSubmit = async (event) => {
         event.preventDefault();
         let hasError = false;
@@ -114,21 +105,19 @@ const InformacionConsultorio = () => {
             await setInformacionConsultorio(informacionToSend, consultorioId);
         } catch (error) {
             hasError = true;
-            mostrarSnackbar('Error al actualizar la información del consultorio', 'error');
-            console.error('Error al actualizar información del consultorio:', error);
+            showNotification('Error al actualizar la información del consultorio', 'error');
         }
 
         try {
             await upsertMedico(medico, consultorioId);
         } catch (error) {
             hasError = true;
-            mostrarSnackbar('Error al actualizar la información del médico', 'error');
-            console.error('Error al actualizar información del médico:', error);
+            showNotification('Error al actualizar la información del médico', 'error');
         }
 
         setSaving(false);
         if (!hasError) {
-            mostrarSnackbar('Información actualizada con éxito', 'success');
+            showNotification('Información actualizada con éxito', 'success');
         }
     };
 
@@ -240,20 +229,6 @@ const InformacionConsultorio = () => {
                     </Button>
                 </Grid>
             </Grid>
-
-            <Snackbar
-                open={openSnackbar}
-                autoHideDuration={6000}
-                onClose={() => setOpenSnackbar(false)}
-            >
-                <Alert
-                    onClose={() => setOpenSnackbar(false)}
-                    severity={snackbarSeverity}
-                    sx={{ width: '100%' }}
-                >
-                    {snackbarMessage}
-                </Alert>
-            </Snackbar>
         </Box>
     );
 };

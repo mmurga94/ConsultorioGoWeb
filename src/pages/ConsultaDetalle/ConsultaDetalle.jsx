@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { GetConsultaById } from '../../services/Consulta/GetConsultaById';
 import { GetConsultaPdf } from '../../services/Consulta/GetConsultaPdf';
+import { useNotification } from '../../context/NotificationContext';
 import {
     Typography,
     List,
@@ -23,19 +24,24 @@ const ConsultaDetalle = () => {
     const [consulta, setConsulta] = useState(null);
     const { id } = useParams();
     const navigate = useNavigate();
+    const { showNotification } = useNotification();
 
     useEffect(() => {
         const fetchConsulta = async () => {
-            const resultado = await GetConsultaById(id, consultorioId);
-            if (resultado) {
-                setConsulta(resultado);
-            } else {
-                alert('No se pudo obtener los detalles de la consulta');
+            try {
+                const resultado = await GetConsultaById(id, consultorioId);
+                if (resultado) {
+                    setConsulta(resultado);
+                } else {
+                    showNotification('No se pudo obtener los detalles de la consulta', 'error');
+                }
+            } catch (error) {
+                showNotification('Error al cargar la consulta: ' + (error.response?.data || error.message), 'error');
             }
         };
 
         fetchConsulta();
-    }, [id]);
+    }, [id, consultorioId, showNotification]);
 
     if (!consulta) return <Typography>Cargando...</Typography>;
 
@@ -65,8 +71,9 @@ const ConsultaDetalle = () => {
             document.body.appendChild(link);
             link.click();
             link.parentNode.removeChild(link);
+            showNotification('PDF descargado con éxito', 'success');
         } catch (error) {
-            alert('Error al descargar el PDF de la consulta');
+            showNotification('Error al descargar el PDF: ' + error.message, 'error');
         }
     };
 

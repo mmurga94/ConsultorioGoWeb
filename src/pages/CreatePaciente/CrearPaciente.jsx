@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Alert,TextField, Button, Box, Typography, Snackbar, FormControl, InputLabel, Select, MenuItem, Grid } from '@mui/material';
+import { TextField, Button, Box, Typography, FormControl, InputLabel, Select, MenuItem, Grid } from '@mui/material';
 import { TIPOS_DOCUMENTO } from '../../constants';
 import { CreatePaciente } from '../../services/Paciente/CreatePaciente,';
 import { useAtom } from 'jotai';
 import { consultorioIdAtom } from '../../state/state';
 import { useNavigate } from 'react-router-dom';
+import { useNotification } from '../../context/NotificationContext';
 
 const CrearPaciente = () => {
   const [paciente, setPaciente] = useState({
@@ -17,11 +18,9 @@ const CrearPaciente = () => {
     correo: '',
     fechaNacimiento: '',
   });
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState('');
-  const [snackbarSeverity, setSnackbarSeverity] = useState('success');
   const [consultorioId] = useAtom(consultorioIdAtom);
   const navigate = useNavigate();
+  const { showNotification } = useNotification();
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -41,25 +40,23 @@ const CrearPaciente = () => {
         telefono: paciente.telefono === '' ? null : paciente.telefono,
       };
       const pacienteId = await CreatePaciente(pacienteToSend, consultorioId);
-      setSnackbarMessage('Paciente creado con éxito');
-      setSnackbarSeverity('success');
-      setOpenSnackbar(true);
-      // Limpiar el formulario después de crear el paciente
+      showNotification('Paciente creado con éxito', 'success');
       setPaciente({
         tipoDocumento: '',
         documento: '',
         nombres: '',
         apellidos: '',
         sexo: '',
-        telefono: null,  // Cambiado a null
+        telefono: null,
         correo: '',
         fechaNacimiento: '',
       });
       navigate(`/paciente/${pacienteId}`);
     } catch (error) {
-      setSnackbarMessage('Error al crear el paciente: ' + (error.response?.data || error.message));
-      setSnackbarSeverity('error');
-      setOpenSnackbar(true);
+      showNotification(
+        'Error al crear el paciente: ' + (error.response?.data || error.message),
+        'error'
+      );
     }
   };
 
@@ -175,15 +172,6 @@ const CrearPaciente = () => {
                 </Button>
             </Grid>
         </Grid>
-        <Snackbar
-            open={openSnackbar}
-            autoHideDuration={6000}
-            onClose={() => setOpenSnackbar(false)}
-        >
-            <Alert onClose={() => setOpenSnackbar(false)} severity={snackbarSeverity} sx={{ width: '100%' }}>
-                {snackbarMessage}
-            </Alert>
-        </Snackbar>
     </Box>
   );
 };

@@ -6,19 +6,22 @@ import Pages from './pages/Pages';
 import { PublicClientApplication } from '@azure/msal-browser';
 import { msalConfig } from './authConfig';
 import { BrowserRouter } from 'react-router-dom';
+import { NotificationProvider } from './context/NotificationContext';
 
 const App = () => {
 
     const msalInstance = new PublicClientApplication(msalConfig);
     return (
-        <MsalProvider instance={msalInstance}>
-            <ThemeProvider theme={theme}>
-                <CssBaseline />
-                <BrowserRouter>
-                    <Pages />
-                </BrowserRouter>
-            </ThemeProvider>
-        </MsalProvider>
+        <NotificationProvider>
+            <MsalProvider instance={msalInstance}>
+                <ThemeProvider theme={theme}>
+                    <CssBaseline />
+                    <BrowserRouter>
+                        <Pages />
+                    </BrowserRouter>
+                </ThemeProvider>
+            </MsalProvider>
+        </NotificationProvider>
     );
 };
 

@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Alert, TextField, Button, Box, Typography, Snackbar, Grid, Paper, IconButton } from '@mui/material';
+import { TextField, Button, Box, Typography, Grid, Paper, IconButton } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { CreateConsulta } from '../../services/Consulta/CreateConsulta';
 import { GetPaciente } from '../../services/Paciente/GetPaciente';
 import AddIcon from '@mui/icons-material/Add';
 import { useAtom } from 'jotai';
-import { consultorioIdAtom } from '../../state/state'
+import { consultorioIdAtom } from '../../state/state';
+import { useNotification } from '../../context/NotificationContext';
 
 const CrearConsulta = () => {
-  const [consultorioId] = useAtom(consultorioIdAtom)
+  const [consultorioId] = useAtom(consultorioIdAtom);
   const { pacienteId } = useParams();
   const navigate = useNavigate();
+  const { showNotification } = useNotification();
   const fechaHoy = new Date().toISOString().split('T')[0];
   const [paciente, setPaciente] = useState(null);
   const [consulta, setConsulta] = useState({
@@ -26,24 +28,23 @@ const CrearConsulta = () => {
     fechaProximaConsulta: null,
     medicamentosRecetados: [{ nombre: '', dosis: '', frecuencia: '', duracion: '', instrucciones: '', recetadoPorMedico: true }]
   });
-  const [openSnackbar, setOpenSnackbar] = useState(false);
-  const [snackbarMessage, setSnackbarMessage] = useState('');
-  const [snackbarSeverity, setSnackbarSeverity] = useState('success');
 
   useEffect(() => {
     const fetchPaciente = async () => {
-      const resultado = await GetPaciente(pacienteId, consultorioId);
-      if (resultado) {
-        setPaciente(resultado);
-      } else {
-        setSnackbarMessage('Error al obtener datos del paciente');
-        setSnackbarSeverity('error');
-        setOpenSnackbar(true);
+      try {
+        const resultado = await GetPaciente(pacienteId, consultorioId);
+        if (resultado) {
+          setPaciente(resultado);
+        } else {
+          showNotification('Error al obtener datos del paciente', 'error');
+        }
+      } catch (error) {
+        showNotification('Error al cargar el paciente: ' + (error.response?.data || error.message), 'error');
       }
     };
 
     fetchPaciente();
-  }, [pacienteId]);
+  }, [pacienteId, consultorioId, showNotification]);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
@@ -73,15 +74,10 @@ const CrearConsulta = () => {
     event.preventDefault();
     try {
       const consultaId = await CreateConsulta(consulta, consultorioId);
-      setSnackbarMessage('Consulta creada con éxito');
-      setSnackbarSeverity('success');
-      setOpenSnackbar(true);
-      // Redirigir a la página de detalles de la consulta
+      showNotification('Consulta creada con éxito', 'success');
       navigate(`/consulta/${consultaId}`);
     } catch (error) {
-      setSnackbarMessage('Error al crear la consulta: ' + (error.response?.data || error.message));
-      setSnackbarSeverity('error');
-      setOpenSnackbar(true);
+      showNotification('Error al crear la consulta: ' + (error.response?.data || error.message), 'error');
     }
   };
 
@@ -300,16 +296,6 @@ const CrearConsulta = () => {
           Crear Consulta
         </Button>
       </Box>
-      
-      <Snackbar
-        open={openSnackbar}
-        autoHideDuration={6000}
-        onClose={() => setOpenSnackbar(false)}
-      >
-        <Alert onClose={() => setOpenSnackbar(false)} severity={snackbarSeverity} sx={{ width: '100%' }}>
-          {snackbarMessage}
-        </Alert>
-      </Snackbar>
     </Box>
   );
 };

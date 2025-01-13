@@ -11,7 +11,10 @@ export async function GetConsultaPdf(consultaId, tenantId) {
         });
         return response;
     } catch (error) {
-        console.error("Error al obtener el PDF de la consulta:", error.response?.data);
+        if (error.response?.data instanceof Blob) {
+            const text = await error.response.data.text();
+            throw new Error(text);
+        }
         throw error;
     }
 }

@@ -8,16 +8,18 @@ import {
     Box 
 } from '@mui/material';
 import { WhatsApp } from '@mui/icons-material';
+import { useNotification } from '../context/NotificationContext';
 
 export default function ConfirmacionWhatsAppModal({ open, onClose, paciente, fecha, hora, telefono }) {
-    console.log(telefono);
+    const { showNotification } = useNotification();
+
     const handleEnviarWhatsApp = () => {
         const mensaje = encodeURIComponent(
             `¡Hola ${paciente}! Tu cita ha sido confirmada para el día ${fecha} a las ${hora}. ¡Te esperamos!`
         );
-        console.log(telefono);
+
         if (telefono === null || telefono === undefined) {
-            alert('No hay un número de teléfono registrado para este paciente.');
+            showNotification('No hay un número de teléfono registrado para este paciente.', 'error');
             return;
         }
 
