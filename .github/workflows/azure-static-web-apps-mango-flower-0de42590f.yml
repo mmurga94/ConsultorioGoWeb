@@ -34,6 +34,16 @@ jobs:
           ###### End of Repository/Build Configurations ######
         env:
           VITE_CONSULTORIO_API_URL: ${{ secrets.VITE_CONSULTORIO_API_URL }}
+          VITE_B2C_CLIENT_ID: ${{ secrets.VITE_B2C_CLIENT_ID }}
+          VITE_B2C_AUTHORITY_DOMAIN: ${{ secrets.VITE_B2C_AUTHORITY_DOMAIN }}
+          VITE_B2C_TENANT_NAME: ${{ secrets.VITE_B2C_TENANT_NAME }}
+          VITE_B2C_SIGN_UP_SIGN_IN_POLICY: ${{ secrets.VITE_B2C_SIGN_UP_SIGN_IN_POLICY }}
+          VITE_B2C_RESET_PASSWORD_POLICY: ${{ secrets.VITE_B2C_RESET_PASSWORD_POLICY }}
+          VITE_B2C_EDIT_PROFILE_POLICY: ${{ secrets.VITE_B2C_EDIT_PROFILE_POLICY }}
+          VITE_REDIRECT_URI: ${{ secrets.VITE_REDIRECT_URI }}
+          VITE_POST_LOGOUT_REDIRECT_URI: ${{ secrets.VITE_POST_LOGOUT_REDIRECT_URI }}
+          VITE_API_SCOPE_READ: ${{ secrets.VITE_API_SCOPE_READ }}
+          VITE_API_SCOPE_WRITE: ${{ secrets.VITE_API_SCOPE_WRITE }}
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
