@@ -17,7 +17,7 @@ export const Home = () => {
             </AppBar>
             <Box sx={{ maxWidth: 400, margin: "auto", mt: 4 }}>
                 <Typography variant="h4" gutterBottom>
-                    Bienvenido a {consultorio?.name} Test
+                    Bienvenido a {consultorio?.name}
                 </Typography>
             </Box>
         </>
