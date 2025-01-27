@@ -12,7 +12,6 @@ const InformacionConsultorio = () => {
     const [saving, setSaving] = useState(false);
     const { showNotification } = useNotification();
     const [informacion, setInformacion] = useState({
-        duracionCita: '',
         direccion1: '',
         direccion2: ''
     });
@@ -22,26 +21,12 @@ const InformacionConsultorio = () => {
         cmp: ''
     });
 
-    const convertTimeSpanToMinutes = (timeSpan) => {
-        if (!timeSpan) return '';
-        const [hours, minutes] = timeSpan.split(':');
-        return parseInt(hours) * 60 + parseInt(minutes);
-    };
-
-    const formatTimeSpan = (minutes) => {
-        if (!minutes) return null;
-        const hours = Math.floor(minutes / 60);
-        const remainingMinutes = minutes % 60;
-        return `${hours.toString().padStart(2, '0')}:${remainingMinutes.toString().padStart(2, '0')}:00`;
-    };
-
     useEffect(() => {
         const fetchInformacionConsultorio = async () => {
             try {
                 const infoResponse = await getInformacionConsultorio(consultorioId);
                 if (infoResponse) {
                     setInformacion({
-                        duracionCita: convertTimeSpanToMinutes(infoResponse.duracionCita) || '',
                         direccion1: infoResponse.direccion1 || '',
                         direccion2: infoResponse.direccion2 || ''
                     });
@@ -98,11 +83,7 @@ const InformacionConsultorio = () => {
         setSaving(true);
 
         try {
-            const informacionToSend = {
-                ...informacion,
-                duracionCita: formatTimeSpan(informacion.duracionCita)
-            };
-            await setInformacionConsultorio(informacionToSend, consultorioId);
+            await setInformacionConsultorio(informacion, consultorioId);
         } catch (error) {
             hasError = true;
             showNotification('Error al actualizar la información del consultorio', 'error');
@@ -177,16 +158,6 @@ const InformacionConsultorio = () => {
                     <Typography variant="h6" gutterBottom sx={{ mt: 2 }}>
                         Información del Consultorio
                     </Typography>
-                </Grid>
-                <Grid item xs={12} md={6}>
-                    <TextField
-                        fullWidth
-                        label="Duración de Cita (minutos)"
-                        name="duracionCita"
-                        type="number"
-                        value={informacion.duracionCita}
-                        onChange={handleInformacionChange}
-                    />
                 </Grid>
                 <Grid item xs={12}>
                     <TextField

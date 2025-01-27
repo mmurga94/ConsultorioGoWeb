@@ -64,7 +64,7 @@ export default function DatosPaciente() {
                 pacienteTipoDocumento: formData.pacienteTipoDocumento,
                 pacienteDocumento: formData.pacienteDocumento,
                 pacienteCorreo: formData.pacienteCorreo,
-                pacienteTelefono: parseInt(formData.pacienteTelefono)
+                pacienteTelefono: formData.pacienteTelefono
             };
 
             const respuesta = await AgendarCita(citaData, location.state?.consultorioId);
@@ -158,7 +158,7 @@ export default function DatosPaciente() {
                                 required
                                 label="Teléfono"
                                 name="pacienteTelefono"
-                                type="number"
+                                type="tel"
                                 value={formData.pacienteTelefono}
                                 onChange={handleInputChange}
                             />

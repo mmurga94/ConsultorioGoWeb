@@ -14,7 +14,7 @@ const CrearPaciente = () => {
     nombres: '',
     apellidos: '',
     sexo: '',
-    telefono: null,
+    telefono: '',
     correo: '',
     fechaNacimiento: '',
   });
@@ -24,22 +24,13 @@ const CrearPaciente = () => {
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;
-    if (name === 'telefono') {
-      // Si el campo está vacío, establecer como null, de lo contrario convertir a número
-      setPaciente({ ...paciente, [name]: value === '' ? null : parseInt(value, 10) });
-    } else {
-      setPaciente({ ...paciente, [name]: value });
-    }
+    setPaciente({ ...paciente, [name]: value });
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     try {
-      const pacienteToSend = {
-        ...paciente,
-        telefono: paciente.telefono === '' ? null : paciente.telefono,
-      };
-      const pacienteId = await CreatePaciente(pacienteToSend, consultorioId);
+      const pacienteId = await CreatePaciente(paciente, consultorioId);
       showNotification('Paciente creado con éxito', 'success');
       setPaciente({
         tipoDocumento: '',
@@ -47,7 +38,7 @@ const CrearPaciente = () => {
         nombres: '',
         apellidos: '',
         sexo: '',
-        telefono: null,
+        telefono: '',
         correo: '',
         fechaNacimiento: '',
       });
@@ -132,8 +123,8 @@ const CrearPaciente = () => {
                         onChange={handleInputChange}
                         required
                     >
-                        <MenuItem value="M">Masculino</MenuItem>
-                        <MenuItem value="F">Femenino</MenuItem>
+                        <MenuItem value="Masculino">Masculino</MenuItem>
+                        <MenuItem value="Femenino">Femenino</MenuItem>
                     </Select>
                 </FormControl>
                 <TextField
@@ -141,8 +132,8 @@ const CrearPaciente = () => {
                     margin="normal"
                     label="Teléfono"
                     name="telefono"
-                    type="number"
-                    value={paciente.telefono === null ? '' : paciente.telefono}  // Modificado
+                    type="tel"
+                    value={paciente.telefono || ''}
                     onChange={handleInputChange}
                 />
                 <TextField

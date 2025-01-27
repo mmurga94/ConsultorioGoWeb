@@ -122,9 +122,9 @@ const EditarPaciente = ({ open, onClose, onUpdate }) => {
                 fullWidth
                 label="Teléfono"
                 name="telefono"
-                value={paciente.telefono}
+                type="tel"
+                value={paciente.telefono || ''}
                 onChange={handleChange}
-                type="number"
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -149,7 +149,6 @@ const EditarPaciente = ({ open, onClose, onUpdate }) => {
               >
                 <MenuItem value="Masculino">Masculino</MenuItem>
                 <MenuItem value="Femenino">Femenino</MenuItem>
-                <MenuItem value="Otro">Otro</MenuItem>
               </TextField>
             </Grid>
             <Grid item xs={12} sm={6}>

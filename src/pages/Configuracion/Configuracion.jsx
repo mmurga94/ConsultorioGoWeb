@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Typography, Paper, Tabs, Tab, useTheme, useMediaQuery } from '@mui/material';
-import HorariosAtencion from './components/HorariosAtencion';
+import ConfiguracionCitas from './components/ConfiguracionCitas';
 import InformacionConsultorio from './components/InformacionConsultorio';
 
 const Configuracion = () => {
@@ -54,7 +54,7 @@ const Configuracion = () => {
         </Tabs>
 
         <Box sx={{ mt: { xs: 2, sm: 3 } }}>
-          {tabActual === 0 && <HorariosAtencion />}
+          {tabActual === 0 && <ConfiguracionCitas />}
           {tabActual === 1 && <InformacionConsultorio />}
         </Box>
       </Paper>

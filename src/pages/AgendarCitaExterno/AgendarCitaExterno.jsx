@@ -47,7 +47,7 @@ export default function AgendarCitaExterno() {
                 setConsultorioId(resultado);
             }
         } catch (error) {
-            setError('Error al obtener información del consultorio');
+            setError(error.response?.data);
         }
     };
 
@@ -63,7 +63,7 @@ export default function AgendarCitaExterno() {
                 setSlots(slotsDisponibles);
             }
         } catch (error) {
-            setError('Error al obtener horarios disponibles');
+            setError(error.response?.data);
         } finally {
             setLoading(false);
         }
@@ -84,17 +84,16 @@ export default function AgendarCitaExterno() {
                     }
                 />
                 <CardContent>
-                    {error && (
+                    {error ? (
                         <Alert severity="error" sx={{ mb: 2 }}>
                             {error}
                         </Alert>
-                    )}
-
-                    <Box sx={{ 
-                        display: 'flex', 
-                        flexDirection: { xs: 'column', md: 'row' },
-                        gap: 4
-                    }}>
+                    ) : (
+                        <Box sx={{ 
+                            display: 'flex', 
+                            flexDirection: { xs: 'column', md: 'row' },
+                            gap: 4
+                        }}>
                         {/* Columna del calendario */}
                         <Box sx={{ flex: 1 }}>
                             <LocalizationProvider dateAdapter={AdapterDayjs} adapterLocale="es">
@@ -180,7 +179,7 @@ export default function AgendarCitaExterno() {
                                 </Typography>
                             )}
                         </Box>
-                    </Box>
+                    </Box>)}
                 </CardContent>
             </Card>
         </Box>
