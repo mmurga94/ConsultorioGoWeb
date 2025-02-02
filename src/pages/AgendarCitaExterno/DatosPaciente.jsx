@@ -12,7 +12,8 @@ import {
     InputLabel,
     Select,
     MenuItem,
-    Alert
+    Alert,
+    CircularProgress
 } from '@mui/material';
 import { TIPOS_DOCUMENTO } from '../../constants';
 import dayjs from 'dayjs';
@@ -22,6 +23,7 @@ export default function DatosPaciente() {
     const navigate = useNavigate();
     const { consultoriourl } = useParams();
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         pacienteTipoDocumento: '',
         pacienteDocumento: '',
@@ -45,6 +47,7 @@ export default function DatosPaciente() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
+        setLoading(true);
 
         try {
             const formatearHora = (hora) => {
@@ -74,6 +77,8 @@ export default function DatosPaciente() {
         } catch (error) {
             console.error('Error detallado:', error.response?.data);
             setError('Error al agendar la cita. Por favor, intente nuevamente.');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -179,6 +184,7 @@ export default function DatosPaciente() {
                         <Button
                             variant="outlined"
                             onClick={() => navigate(-1)}
+                            disabled={loading}
                         >
                             Volver
                         </Button>
@@ -186,8 +192,16 @@ export default function DatosPaciente() {
                             type="submit"
                             variant="contained"
                             color="primary"
+                            disabled={loading}
                         >
-                            Agendar Cita
+                            {loading ? (
+                                <>
+                                    <CircularProgress size={24} sx={{ mr: 1 }} color="inherit" />
+                                    Agendando...
+                                </>
+                            ) : (
+                                'Agendar Cita'
+                            )}
                         </Button>
                     </Box>
                 </form>
