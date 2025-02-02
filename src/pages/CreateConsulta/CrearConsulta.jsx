@@ -82,143 +82,308 @@ const CrearConsulta = () => {
   };
 
   return (
-    <Box component="form" onSubmit={handleSubmit} sx={{ maxWidth: 800, margin: 'auto', mt: 4, p: 2 }}>
-      <Typography variant="h4" component="h1" gutterBottom align="center">
-        Crear Nueva Consulta
-      </Typography>
-      
-      {paciente && (
-        <Paper elevation={3} sx={{ p: 2, mb: 3 }}>
-          <Typography variant="h6" gutterBottom>
-            Información del Paciente
-          </Typography>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <Typography><strong>Nombre:</strong> {paciente.nombres} {paciente.apellidos}</Typography>
+    <Box 
+      component="form" 
+      onSubmit={handleSubmit} 
+      sx={{ 
+        width: '100%',
+        minHeight: '100vh',
+        p: 2,
+        backgroundColor: '#f5f5f5'
+      }}
+    >
+      <Paper elevation={0} sx={{ maxWidth: 1400, margin: 'auto', p: 2, backgroundColor: 'transparent' }}>
+        <Typography 
+          variant="h4" 
+          component="h1" 
+          gutterBottom 
+          align="center"
+          sx={{ 
+            mb: 3,
+            fontWeight: 'bold',
+            color: '#2c3e50'
+          }}
+        >
+          Crear Nueva Consulta
+        </Typography>
+        
+        {paciente && (
+          <Paper 
+            elevation={3} 
+            sx={{ 
+              p: 2, 
+              mb: 3, 
+              backgroundColor: '#fff',
+              borderRadius: 2,
+              border: '1px solid #e0e0e0'
+            }}
+          >
+            <Typography 
+              variant="h6" 
+              gutterBottom
+              sx={{ 
+                color: '#34495e',
+                borderBottom: '2px solid #3498db',
+                pb: 1,
+                mb: 2
+              }}
+            >
+              Información del Paciente
+            </Typography>
+            <Grid container spacing={3}>
+              <Grid item xs={12} md={6}>
+                <Typography variant="body1">
+                  <strong>Nombre:</strong> {paciente.nombres} {paciente.apellidos}
+                </Typography>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <Typography variant="body1">
+                  <strong>{paciente.tipoDocumento}:</strong> {paciente.documento}
+                </Typography>
+              </Grid>
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <Typography><strong>{paciente.tipoDocumento}:</strong> {paciente.documento}</Typography>
+          </Paper>
+        )}
+
+        <Paper 
+          elevation={3} 
+          sx={{ 
+            p: 2, 
+            mb: 3, 
+            backgroundColor: '#fff',
+            borderRadius: 2
+          }}
+        >
+          <Typography 
+            variant="h6" 
+            sx={{ 
+              mb: 2,
+              color: '#34495e',
+              borderBottom: '2px solid #3498db',
+              pb: 1
+            }}
+          >
+            Datos de la Consulta
+          </Typography>
+          
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                label="Fecha"
+                name="fecha"
+                type="date"
+                value={consulta.fecha}
+                onChange={handleInputChange}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                required
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem',
+                    padding: '12px'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <TextField
+                fullWidth
+                label="Fecha Próxima Consulta"
+                name="fechaProximaConsulta"
+                type="date"
+                value={consulta.fechaProximaConsulta || ''}
+                onChange={handleInputChange}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem',
+                    padding: '12px'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Motivo"
+                name="motivo"
+                value={consulta.motivo}
+                onChange={handleInputChange}
+                multiline
+                rows={4}
+                required
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Antecedentes"
+                name="antecedentes"
+                value={consulta.antecedentes}
+                onChange={handleInputChange}
+                multiline
+                rows={4}
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Síntomas"
+                name="sintomas"
+                value={consulta.sintomas}
+                onChange={handleInputChange}
+                multiline
+                rows={4}
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Examen Físico"
+                name="examenFisico"
+                value={consulta.examenFisico}
+                onChange={handleInputChange}
+                multiline
+                rows={4}
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Diagnóstico"
+                name="diagnostico"
+                value={consulta.diagnostico}
+                onChange={handleInputChange}
+                multiline
+                rows={4}
+                required
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem'
+                  }
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TextField
+                fullWidth
+                label="Tratamiento"
+                name="tratamiento"
+                value={consulta.tratamiento}
+                onChange={handleInputChange}
+                multiline
+                rows={4}
+                required
+                sx={{ 
+                  backgroundColor: '#fff',
+                  '& .MuiInputBase-input': {
+                    fontSize: '1.1rem'
+                  }
+                }}
+              />
             </Grid>
           </Grid>
         </Paper>
-      )}
 
-      <Grid container spacing={2}>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Fecha"
-            name="fecha"
-            type="date"
-            value={consulta.fecha}
-            onChange={handleInputChange}
-            InputLabelProps={{
-              shrink: true,
-            }}
-            required
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Fecha Próxima Consulta"
-            name="fechaProximaConsulta"
-            type="date"
-            value={consulta.fechaProximaConsulta || ''}
-            onChange={handleInputChange}
-            InputLabelProps={{
-              shrink: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Motivo"
-            name="motivo"
-            value={consulta.motivo}
-            onChange={handleInputChange}
-            multiline
-            rows={3}
-            required
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Antecedentes"
-            name="antecedentes"
-            value={consulta.antecedentes}
-            onChange={handleInputChange}
-            multiline
-            rows={3}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Síntomas"
-            name="sintomas"
-            value={consulta.sintomas}
-            onChange={handleInputChange}
-            multiline
-            rows={3}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Examen Físico"
-            name="examenFisico"
-            value={consulta.examenFisico}
-            onChange={handleInputChange}
-            multiline
-            rows={3}
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Diagnóstico"
-            name="diagnostico"
-            value={consulta.diagnostico}
-            onChange={handleInputChange}
-            multiline
-            rows={3}
-            required
-          />
-        </Grid>
-        <Grid item xs={12} sm={6}>
-          <TextField
-            fullWidth
-            margin="normal"
-            label="Tratamiento"
-            name="tratamiento"
-            value={consulta.tratamiento}
-            onChange={handleInputChange}
-            multiline
-            rows={3}
-            required
-          />
-        </Grid>
-      </Grid>
-      
-      <Typography variant="h6" component="h2" gutterBottom sx={{ mt: 4, mb: 2 }}>
-        Medicamentos Recetados
-      </Typography>
-      {consulta.medicamentosRecetados.map((medicamento, index) => (
-        <Paper key={index} elevation={2} sx={{ mb: 3, p: 2 }}>
-          <Grid container spacing={2} alignItems="center">
-            <Grid item xs={11}>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+        <Paper 
+          elevation={3} 
+          sx={{ 
+            p: 2, 
+            mb: 3, 
+            backgroundColor: '#fff',
+            borderRadius: 2
+          }}
+        >
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+            <Typography 
+              variant="h6" 
+              component="h2" 
+              sx={{ 
+                color: '#34495e',
+                borderBottom: '2px solid #3498db',
+                pb: 1
+              }}
+            >
+              Medicamentos Recetados
+            </Typography>
+            <Button 
+              onClick={addMedicamento} 
+              variant="contained" 
+              startIcon={<AddIcon />}
+              sx={{
+                backgroundColor: '#2ecc71',
+                '&:hover': {
+                  backgroundColor: '#27ae60',
+                }
+              }}
+            >
+              Agregar Medicamento
+            </Button>
+          </Box>
+
+          {consulta.medicamentosRecetados.map((medicamento, index) => (
+            <Paper 
+              key={index} 
+              elevation={2} 
+              sx={{ 
+                mb: 3, 
+                p: 3,
+                border: '1px solid #e0e0e0',
+                position: 'relative'
+              }}
+            >
+              <IconButton 
+                onClick={() => removeMedicamento(index)} 
+                sx={{ 
+                  position: 'absolute',
+                  top: 8,
+                  right: 8,
+                  color: '#e74c3c',
+                  zIndex: 10,
+                  backgroundColor: 'white',
+                  '&:hover': {
+                    backgroundColor: '#ffebee',
+                    color: '#c0392b'
+                  }
+                }}
+                aria-label="Eliminar medicamento"
+              >
+                <DeleteIcon />
+              </IconButton>
+              
+              <Grid container spacing={3}>
+                <Grid item xs={12}>
                   <TextField
                     fullWidth
                     label="Nombre del Medicamento"
@@ -226,33 +391,37 @@ const CrearConsulta = () => {
                     value={medicamento.nombre}
                     onChange={(e) => handleMedicamentoChange(index, e)}
                     required
+                    sx={{ backgroundColor: '#fff' }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item xs={12}>
                   <TextField
                     fullWidth
                     label="Dosis"
                     name="dosis"
                     value={medicamento.dosis}
                     onChange={(e) => handleMedicamentoChange(index, e)}
+                    sx={{ backgroundColor: '#fff' }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item xs={12}>
                   <TextField
                     fullWidth
                     label="Frecuencia"
                     name="frecuencia"
                     value={medicamento.frecuencia}
                     onChange={(e) => handleMedicamentoChange(index, e)}
+                    sx={{ backgroundColor: '#fff' }}
                   />
                 </Grid>
-                <Grid item xs={12} sm={6}>
+                <Grid item xs={12}>
                   <TextField
                     fullWidth
                     label="Duración"
                     name="duracion"
                     value={medicamento.duracion}
                     onChange={(e) => handleMedicamentoChange(index, e)}
+                    sx={{ backgroundColor: '#fff' }}
                   />
                 </Grid>
                 <Grid item xs={12}>
@@ -264,38 +433,32 @@ const CrearConsulta = () => {
                     onChange={(e) => handleMedicamentoChange(index, e)}
                     multiline
                     rows={2}
+                    sx={{ backgroundColor: '#fff' }}
                   />
                 </Grid>
               </Grid>
-            </Grid>
-            <Grid item xs={1}>
-              <IconButton 
-                onClick={() => removeMedicamento(index)} 
-                color="error" 
-                aria-label="eliminar medicamento"
-              >
-                <DeleteIcon />
-              </IconButton>
-            </Grid>
-          </Grid>
+            </Paper>
+          ))}
         </Paper>
-      ))}
-      <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2, mb: 4 }}>
-        <Button 
-          onClick={addMedicamento} 
-          variant="outlined" 
-          startIcon={<AddIcon />}
-          size="large"
-        >
-          Agregar Medicamento
-        </Button>
-      </Box>
-      
-      <Box sx={{ mt: 3, display: 'flex', justifyContent: 'center' }}>
-        <Button type="submit" variant="contained" color="primary" size="large">
-          Crear Consulta
-        </Button>
-      </Box>
+
+        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
+          <Button 
+            type="submit" 
+            variant="contained" 
+            size="large"
+            sx={{
+              px: 6,
+              py: 1.5,
+              backgroundColor: '#3498db',
+              '&:hover': {
+                backgroundColor: '#2980b9',
+              }
+            }}
+          >
+            Crear Consulta
+          </Button>
+        </Box>
+      </Paper>
     </Box>
   );
 };
