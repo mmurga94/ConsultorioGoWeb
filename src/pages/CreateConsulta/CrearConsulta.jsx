@@ -14,7 +14,7 @@ const CrearConsulta = () => {
   const { pacienteId } = useParams();
   const navigate = useNavigate();
   const { showNotification } = useNotification();
-  const fechaHoy = new Date().toISOString().split('T')[0];
+  const fechaHoy = new Date().toLocaleDateString('en-CA');
   const [paciente, setPaciente] = useState(null);
   const [consulta, setConsulta] = useState({
     pacienteId: pacienteId,
@@ -28,7 +28,7 @@ const CrearConsulta = () => {
     fechaProximaConsulta: null,
     medicamentosRecetados: [{ nombre: '', dosis: '', frecuencia: '', duracion: '', instrucciones: '', recetadoPorMedico: true }]
   });
-
+  console.log(fechaHoy);
   useEffect(() => {
     const fetchPaciente = async () => {
       try {
